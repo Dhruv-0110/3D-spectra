@@ -1,0 +1,4 @@
+# Optional: TensorRT acceleration (NVIDIA GPU + CUDA required). Install after requirements.txt.
+tensorrt
+onnx
+onnxruntime-gpu

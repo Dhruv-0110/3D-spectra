@@ -1,1 +1,17 @@
 .DS_Store
+**/.DS_Store
+__pycache__/
+*.pyc
+*.egg-info/
+venv/
+.venv/
+.env
+.pytest_cache/
+
+# pipeline outputs / large artifacts
+runs/
+engines/
+*.ply
+*.obj
+*.stl
+*.npy

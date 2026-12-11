@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spectra3d"
+version = "0.1.0"
+description = "Monocular video -> 3D point cloud -> CAD-ready mesh"
+requires-python = ">=3.9"
+dynamic = ["dependencies"]
+
+[project.scripts]
+spectra3d = "spectra3d.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["spectra3d*"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
