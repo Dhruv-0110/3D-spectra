@@ -1,0 +1,10 @@
+venv/
+outputs/
+runs/
+*.mp4
+*.pt
+*.pth
+*.safetensors
+__pycache__/
+*.pyc
+.env
