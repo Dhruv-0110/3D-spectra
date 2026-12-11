@@ -1,0 +1,29 @@
+# Spectra3D defaults. Any value can be overridden on the CLI:
+#   spectra3d mesh --run room01 --set mesh.poisson_depth=9 --set mesh.formats=ply,obj,stl
+frames:
+  blur_threshold: 50.0      # keep frame if variance of Laplacian >= this
+  image_ext: jpg
+
+depth:
+  model_id: depth-anything/Depth-Anything-V2-Small-hf
+  device: auto              # auto | cuda | cpu
+
+poses:
+  method: colmap            # placeholder (stage not implemented yet)
+
+stabilize:
+  enabled: true             # placeholder (stage not implemented yet)
+
+cloud:                      # fuse stage
+  voxel_size: 0.02          # in point-cloud units
+  nb_neighbors: 20
+  std_ratio: 2.0
+
+mesh:
+  normal_radius: 0.02
+  normal_max_nn: 50
+  orient_k: 15
+  poisson_depth: 10
+  poisson_scale: 1.1
+  density_quantile: 0.01    # drop vertices below this density quantile
+  formats: [obj]            # any of: ply, obj, stl

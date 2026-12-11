@@ -3,4 +3,8 @@ torchvision
 transformers
 opencv-python
 numpy
+open3d
+pyyaml
+pytest
+scipy
 matplotlib
