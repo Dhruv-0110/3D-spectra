@@ -9,6 +9,7 @@ from typing import List, Optional
 from spectra3d import __version__
 from spectra3d.config import ConfigError, load_config
 from spectra3d.io_utils import RunDir
+from spectra3d.mesh import view_file
 from spectra3d.pipeline import execute_stage, run_all
 
 log = logging.getLogger("spectra3d")
@@ -52,6 +53,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("mesh", parents=[common], help="Stage 4b: Poisson surface reconstruction")
     s.add_argument("--input", default=None, help="Input .ply cloud (default: <run>/clouds/cleaned.ply)")
+    s.add_argument("--scale-to-mm", action="store_true", help="Scale output mesh coordinates from meters to mm")
+
+    s = sub.add_parser("view", help="Inspect a .ply, .obj, or .stl file in the interactive Open3D viewer")
+    s.add_argument("file", help="Path to mesh or point cloud file")
 
     s = sub.add_parser("run-all", parents=[common], help="Run every stage in order")
     s.add_argument("--video", required=True, help="Input video file")
@@ -74,8 +79,19 @@ def _setup_logging(verbose: bool, log_file: Optional[str] = None) -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+
+    if args.command == "view":
+        try:
+            view_file(args.file)
+        except Exception as exc:
+            print(f"spectra3d view: error: {exc}", file=sys.stderr)
+            return 1
+        return 0
+
     try:
         cfg = load_config(args.config, args.overrides)
+        if args.command == "mesh" and getattr(args, "scale_to_mm", False):
+            cfg.mesh.scale_to_mm = True
         run_dir = RunDir.create(args.runs_root, args.run)
     except (ConfigError, ValueError) as exc:
         print(f"spectra3d: error: {exc}", file=sys.stderr)
@@ -89,8 +105,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             execute_stage("frames", run_dir, cfg, video=args.video)
         elif args.command == "depth":
             execute_stage("depth", run_dir, cfg, image_dir=args.image_dir)
-        elif args.command in ("fuse", "mesh"):
-            execute_stage(args.command, run_dir, cfg, input_path=args.input)
         elif args.command == "poses":
             execute_stage("poses", run_dir, cfg, poses_from=args.poses_from)
         elif args.command in ("fuse", "mesh"):

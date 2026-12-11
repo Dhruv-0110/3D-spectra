@@ -46,17 +46,18 @@ class CloudConfig:
     nb_neighbors: int = 20
     std_ratio: float = 2.0
 
-
 @dataclass
 class MeshConfig:
-    normal_radius: float = 0.02
+    normal_radius: Optional[float] = None   # None -> uses 3 * cfg.cloud.voxel_size
     normal_max_nn: int = 50
-    orient_k: int = 15
-    poisson_depth: int = 10
+    orient_k: int = 30
+    poisson_depth: int = 8
     poisson_scale: float = 1.1
-    density_quantile: float = 0.01    # drop vertices below this density quantile
-    formats: List[str] = field(default_factory=lambda: ["obj"])
-
+    density_quantile: float = 0.07
+    max_dist_voxels: float = 3.0
+    min_component_frac: float = 0.05
+    formats: List[str] = field(default_factory=lambda: ["ply", "obj", "stl"])
+    scale_to_mm: bool = False
 
 @dataclass
 class Config:
