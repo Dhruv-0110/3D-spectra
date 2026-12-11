@@ -44,10 +44,10 @@ def test_yaml_file_loads(tmp_path):
 
 
 def test_not_implemented_stage_recorded(tmp_path):
-    rc = main(["poses", "--run", "t", "--runs-root", str(tmp_path)])
+    rc = main(["stabilize", "--run", "t", "--runs-root", str(tmp_path)])
     assert rc == 3
     m = json.loads((tmp_path / "t" / "manifest.json").read_text())
-    assert m["stages"]["poses"]["status"] == "not_implemented"
+    assert m["stages"]["stabilize"]["status"] == "not_implemented"
     for sub in ("frames", "depth", "poses", "clouds", "mesh"):
         assert (tmp_path / "t" / sub).is_dir()
 
@@ -97,8 +97,10 @@ def test_run_all_skips_unimplemented_stages(tmp_path, monkeypatch):
     cv2 = pytest.importorskip("cv2")
     o3d = pytest.importorskip("open3d")
     import spectra3d.depth as depth
+    import spectra3d.poses as poses
 
     monkeypatch.setattr(depth, "run", lambda run_dir, cfg, image_dir=None: {"images": 0, "stub": True})
+    monkeypatch.setattr(poses, "run", lambda run_dir, cfg, poses_from=None: {"registered_frames": 0, "stub": True})
 
     video = tmp_path / "v.avi"
     w = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"MJPG"), 10, (64, 48))
@@ -107,13 +109,12 @@ def test_run_all_skips_unimplemented_stages(tmp_path, monkeypatch):
         w.write(rng.integers(0, 255, (48, 64, 3), dtype=np.uint8))
     w.release()
 
-    # No cloud supplied -> fuse must fail with a clear error, after frames/depth ok and
-    # poses/stabilize recorded as not_implemented.
+    # No cloud supplied -> fuse must fail with a clear error, after frames/depth/poses ok and
+    # stabilize recorded as not_implemented.
     base = ["--run", "t", "--runs-root", str(tmp_path), "--video", str(video)]
     assert main(["run-all", *base]) == 1
     st = json.loads((tmp_path / "t" / "manifest.json").read_text())["stages"]
-    assert st["frames"]["status"] == "ok" and st["depth"]["status"] == "ok"
-    assert st["poses"]["status"] == "not_implemented"
+    assert st["frames"]["status"] == "ok" and st["depth"]["status"] == "ok" and st["poses"]["status"] == "ok"
     assert st["stabilize"]["status"] == "not_implemented"
     assert st["fuse"]["status"] == "failed" and "--cloud" in st["fuse"]["error"]
 

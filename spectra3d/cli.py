@@ -43,7 +43,8 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("depth", parents=[common], help="Stage 2: monocular depth for each frame")
     s.add_argument("--image-dir", default=None, help="Images to process (default: <run>/frames)")
 
-    sub.add_parser("poses", parents=[common], help="Stage 2.5: camera poses/intrinsics (not implemented yet)")
+    p_poses = sub.add_parser("poses", parents=[common], help="Stage 2.5: camera poses and intrinsics")
+    p_poses.add_argument("--poses-from", default=None, help="Path to external poses JSON file")
     sub.add_parser("stabilize", parents=[common], help="Stage 3: depth stabilisation (not implemented yet)")
 
     s = sub.add_parser("fuse", parents=[common], help="Stage 4a: clean the point cloud")
@@ -90,7 +91,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             execute_stage("depth", run_dir, cfg, image_dir=args.image_dir)
         elif args.command in ("fuse", "mesh"):
             execute_stage(args.command, run_dir, cfg, input_path=args.input)
-        else:  # poses, stabilize
+        elif args.command == "poses":
+            execute_stage("poses", run_dir, cfg, poses_from=args.poses_from)
+        elif args.command in ("fuse", "mesh"):
+            execute_stage(args.command, run_dir, cfg, input_path=args.input)
+        else:  # stabilize
             execute_stage(args.command, run_dir, cfg)
     except NotImplementedError as exc:
         log.error("%s", exc)
